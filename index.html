@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chuẩn bị máy AISONNET</title>
+<meta name="description" content="Hướng dẫn từng bước chuẩn bị máy Windows hoặc Mac cho khoá AISONNET, kèm prompt dán sẵn cho Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Một trang dài: trục bước 1 → 6 bên trái, nội dung bên phải; prompt là điểm nhấn duy nhất. */
+:root {
+  --bg: #f2f6f7; --surface: #ffffff; --ink: #12262b; --muted: #55696e; --line: #d5e0e3;
+  --accent: #0b6e78; --accent-ink: #ffffff; --accent-soft: #dff1f2;
+  --warn: #9a5b00; --warn-soft: #fbefd5; --ok: #1d7a46; --ok-soft: #dcf2e4;
+  --code-bg: #0f2328; --code-ink: #dff1f2;
+  --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1a1d; --surface: #14262a; --ink: #e5f0f1; --muted: #9bb2b6; --line: #25393d;
+    --accent: #4fc3cd; --accent-ink: #072226; --accent-soft: #163a3f;
+    --warn: #f0b960; --warn-soft: #3a2c10; --ok: #6fd39a; --ok-soft: #123423;
+    --code-bg: #08141a; --code-ink: #cfe9ec; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1a1d; --surface: #14262a; --ink: #e5f0f1; --muted: #9bb2b6; --line: #25393d;
+  --accent: #4fc3cd; --accent-ink: #072226; --accent-soft: #163a3f;
+  --warn: #f0b960; --warn-soft: #3a2c10; --ok: #6fd39a; --ok-soft: #123423;
+  --code-bg: #08141a; --code-ink: #cfe9ec; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.6; font-size: 16px;
+  padding-block: calc(env(safe-area-inset-top, 0px) + 28px) calc(env(safe-area-inset-bottom, 0px) + 64px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+[hidden] { display: none !important; }
+.wrap { max-width: 860px; margin: 0 auto; }
+a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; word-break: break-word; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(1.9rem, 5.5vw, 2.8rem); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; }
+.lead { color: var(--muted); font-size: 1.1rem; max-width: 62ch; margin-top: 14px; }
+.badge { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--warn); background: var(--warn-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
+.overview { margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ov { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.ov b { display: block; font-size: .95rem; }
+.ov span.t { display: block; font-size: .82rem; color: var(--muted); margin-top: 2px; }
+.who { display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
+.who.you { background: var(--accent-soft); color: var(--accent); }
+.who.ai { background: var(--ok-soft); color: var(--ok); }
+.steps { margin-top: 40px; display: grid; }
+.step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 16px; position: relative; padding-bottom: 28px; }
+.step:last-child { padding-bottom: 0; }
+.step::before { content: ""; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: var(--line); }
+.step:last-child::before { display: none; }
+.node { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; }
+.node.ai { background: var(--ok); color: var(--surface); }
+.body { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; min-width: 0; }
+.body header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 10px; }
+.time { font-size: .85rem; color: var(--muted); }
+.body ul, .body ol { margin: 10px 0 0; padding-left: 1.25em; display: grid; gap: 6px; }
+.note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); font-size: .93rem; }
+.note b { color: var(--warn); }
+.tip { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: .93rem; }
+kbd { font-family: var(--mono); font-size: .85em; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+code, .cmd { font-family: var(--mono); font-size: .86em; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; word-break: break-all; }
+.cmd { display: block; margin-top: 8px; padding: 8px 10px; }
+.prompt { margin-top: 14px; background: var(--code-bg); color: var(--code-ink); border-radius: 12px; overflow: hidden; }
+.prompt-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.1); font-size: .85rem; }
+.prompt pre { margin: 0; padding: 14px 16px; white-space: pre-wrap; word-break: break-word; font-family: var(--font);
+  font-size: .93rem; line-height: 1.65; max-height: 340px; overflow: auto; }
+.btn { font-family: var(--font); font-weight: 700; font-size: .95rem; border: 0; cursor: pointer; border-radius: 10px;
+  padding: 10px 18px; background: var(--accent); color: var(--accent-ink); }
+.btn:hover { filter: brightness(1.08); }
+.btn.done { background: var(--ok); color: #fff; }
+.btn:focus-visible, summary:focus-visible, a:focus-visible, .chk:focus-within, .themebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tablewrap { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .93rem; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+section.block { margin-top: 44px; }
+section.block > h2 { margin-bottom: 14px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; min-width: 0; }
+.card h3 { margin-bottom: 8px; }
+.rules { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.rules li { padding-left: 1.6em; position: relative; }
+.rules li::before { content: "✕"; position: absolute; left: 0; color: var(--warn); font-weight: 800; }
+.rules.good li::before { content: "✓"; color: var(--ok); }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; margin-bottom: 8px; }
+summary { cursor: pointer; font-weight: 600; padding: 14px 0; }
+details > div { padding: 0 0 14px; }
+.chk { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+.chk:hover { background: var(--accent-soft); }
+.chk input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--accent); flex: none; }
+.themebtn { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); right: max(12px, env(safe-area-inset-right, 0px));
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 600 .8rem var(--font); cursor: pointer; z-index: 20; }
+footer { margin-top: 48px; color: var(--muted); font-size: .85rem; }
+@media (max-width: 520px) {
+  .step { grid-template-columns: 34px minmax(0, 1fr); gap: 0 10px; }
+  .node { width: 34px; height: 34px; font-size: .95rem; }
+  .step::before { left: 16px; top: 34px; }
+  .body { padding: 14px; }
+}
+@media (prefers-reduced-motion: no-preference) { .btn { transition: filter .15s; } }
+</style>
+</head>
+<body>
+<button class="themebtn" id="themebtn" type="button" aria-label="Đổi giao diện sáng hoặc tối">Sáng / Tối</button>
+<div class="wrap">
+  <span class="badge">Bản thử nghiệm (beta)</span>
+  <h1>Chuẩn bị máy cho khoá AISONNET</h1>
+  <p class="lead">Làm xong phần này trước buổi học đầu tiên. Bạn không cần biết lập trình, không cần biết máy mình là Windows hay Mac, không cần tự tạo thư mục. Từ khi có Claude, Claude làm gần hết; bạn chỉ trả lời vài câu và bấm đồng ý.</p>
+
+  <div class="overview" aria-label="Tổng quan các bước">
+    <div class="ov"><span class="who you">Bạn làm</span><b>1. Chuẩn bị</b><span class="t">5 phút</span></div>
+    <div class="ov"><span class="who you">Bạn làm</span><b>2. Cài Claude</b><span class="t">10 phút</span></div>
+    <div class="ov"><span class="who you">Bạn làm</span><b>3. Mở tab Code</b><span class="t">5 phút</span></div>
+    <div class="ov"><span class="who you">Bạn làm</span><b>4. Dán prompt</b><span class="t">1 phút</span></div>
+    <div class="ov"><span class="who ai">Claude làm</span><b>5. Tự cài đặt</b><span class="t">30–60 phút</span></div>
+    <div class="ov"><span class="who ai">Cùng làm</span><b>6. Điền khoá API</b><span class="t">15–30 phút</span></div>
+  </div>
+
+  <div class="steps">
+    <article class="step" id="buoc-1">
+      <div class="node">1</div>
+      <div class="body">
+        <header><h2>Chuẩn bị</h2><span class="time">5 phút</span></header>
+        <label class="chk"><input type="checkbox" id="c1" data-k="c1"><span><b>Gói Claude trả phí</b> (Pro trở lên). Gói miễn phí không dùng được tab Code. Trong lúc cài, đừng dùng Claude làm việc khác vì gói có giới hạn số lượt hỏi theo giờ.</span></label>
+        <label class="chk"><input type="checkbox" id="c2" data-k="c2"><span><b>Mạng ổn định</b>, cắm sạc laptop. Bộ cài tải vài trăm MB đến vài GB.</span></label>
+        <label class="chk"><input type="checkbox" id="c3" data-k="c3"><span><b>Ổ cứng còn trống ít nhất 8 GB.</b></span></label>
+        <label class="chk"><input type="checkbox" id="c4" data-k="c4"><span><b>Điện thoại ở bên cạnh</b> để đăng nhập 2 bước (và tạo bot Telegram nếu dùng).</span></label>
+        <div class="tip"><b>Không biết máy mình là Windows hay Mac?</b> Có logo quả táo ở góc trên bên trái màn hình là Mac. Có nút Start (logo cửa sổ) ở dưới cùng là Windows. Không cần nhớ thêm gì, Claude tự nhận biết.</div>
+        <div class="note"><b>Đừng tắt</b> Windows Defender hay bảo mật của máy. Bộ cài không cần việc đó.</div>
+      </div>
+    </article>
+
+    <article class="step" id="buoc-2">
+      <div class="node">2</div>
+      <div class="body">
+        <header><h2>Cài Claude và đăng nhập</h2><span class="time">10 phút</span></header>
+        <ol>
+          <li>Mở <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a> và bấm nút tải đúng với máy bạn (Windows hoặc Mac).</li>
+          <li>Mở file vừa tải và cài như phần mềm bình thường. Mac: kéo biểu tượng Claude vào thư mục Applications. Nếu máy hỏi quyền (Windows hiện hộp xanh/vàng, Mac hỏi mật khẩu): bấm <b>Yes/Có</b> hoặc tự gõ mật khẩu của bạn.</li>
+          <li>Mở Claude và <b>đăng nhập</b> bằng tài khoản có gói trả phí.</li>
+        </ol>
+        <details style="margin-top:14px">
+          <summary>Ứng dụng Claude không có tab “Code”? Làm cách này</summary>
+          <div>
+            <p>Mở cửa sổ lệnh rồi dán đúng một dòng bên dưới và bấm Enter. Sau đó gõ <code>claude</code>, đăng nhập, rồi dán prompt ở bước 4 vào đó (bỏ qua bước 3).</p>
+            <p style="margin-top:8px"><b>Windows:</b> bấm Start, gõ “PowerShell”, mở <b>Windows PowerShell</b>, dán:</p>
+            <span class="cmd">irm https://claude.ai/install.ps1 | iex</span>
+            <p style="margin-top:12px"><b>Mac:</b> bấm <kbd>Cmd</kbd>+<kbd>Space</kbd>, gõ “Terminal”, mở Terminal, dán:</p>
+            <span class="cmd">curl -fsSL https://claude.ai/install.sh | bash</span>
+            <p style="margin-top:10px;color:var(--muted)">Cài xong, đóng cửa sổ lệnh rồi mở cửa sổ mới trước khi gõ <code>claude</code>.</p>
+          </div>
+        </details>
+      </div>
+    </article>
+
+    <article class="step" id="buoc-3">
+      <div class="node">3</div>
+      <div class="body">
+        <header><h2>Mở tab Code</h2><span class="time">5 phút</span></header>
+        <ol>
+          <li>Trong Claude, bấm tab <b>Code</b>.</li>
+          <li>Khi được hỏi chọn thư mục: <b>chọn thư mục nào cũng được</b> (ví dụ Tài liệu/Documents hoặc Desktop). Bạn không cần tạo thư mục gì, Claude tự tạo thư mục <code>AISONNET</code>.</li>
+          <li>Ở ô chế độ quyền (dưới khung chat) chọn <b>Auto</b> nếu thấy. Không thấy thì để mặc định.</li>
+          <li>Claude hỏi “tin tưởng thư mục này không?”: bấm <b>Có</b>.</li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="step" id="buoc-4">
+      <div class="node">4</div>
+      <div class="body">
+        <header><h2>Dán prompt vào khung chat</h2><span class="time">1 phút</span></header>
+        <p>Một prompt dùng chung cho Windows và Mac. Bấm <b>Sao chép prompt</b>, dán vào khung chat của Claude (tab Code) rồi gửi.</p>
+        <div class="prompt">
+          <div class="prompt-bar"><span>Prompt khởi động (copy nguyên văn)</span><button class="btn" id="copybtn" type="button">Sao chép prompt</button></div>
+          <pre id="prompt-text">Tôi là học viên khoá AISONNET, đang chuẩn bị máy cho lớp. Tôi không rành máy tính và không biết chắc máy mình là Windows hay Mac, nên hãy tự kiểm tra hệ điều hành rồi làm đúng theo máy này. Tôi đồng ý để Claude làm các việc sau trên máy này: (1) tự tạo thư mục AISONNET nếu chưa có (Windows: C:\AISONNET; Mac: thư mục AISONNET trong thư mục Home của tôi), rồi tải bộ cài từ https://github.com/trungbqvn91/aisonnet-setup/releases/latest/download/aisonnet-setup.zip về đó, giải nén và chạy các script trong bộ cài; (2) cài các phần mềm của khoá (Git, Python, FFmpeg, Whisper, Playwright, extension Chrome, và VS Code nếu tôi chọn; trên Mac thì qua Homebrew); (3) đặt biến môi trường cho tài khoản của tôi và thêm một khối ghi chú vào file CLAUDE.md toàn cục của tôi (thư mục .claude trong thư mục Home). Việc nào cần mật khẩu máy (Mac: cài Xcode Command Line Tools và Homebrew) thì hãy hướng dẫn để tôi tự gõ trong cửa sổ Terminal; tôi sẽ không đưa mật khẩu hay API key vào khung chat — khi cần khoá, hãy mở file cho tôi tự điền. Sau khi tải xong, hãy kiểm tra file tải về đúng là ZIP và có SETUP.md bên trong, rồi đọc CLAUDE.md trong thư mục AISONNET và làm theo từng bước nó chỉ: hỏi tôi bằng câu ngắn dễ hiểu, báo tiến độ sau mỗi bước, và tự tìm cách xử lý nếu gặp lỗi, đừng bỏ cuộc ở lỗi đầu tiên. Nếu không tải được, hãy hướng dẫn tôi từng bước mở trang https://github.com/trungbqvn91/aisonnet-setup/releases, tải file aisonnet-setup.zip bằng trình duyệt rồi giải nén giúp tôi vào thư mục AISONNET.</pre>
+        </div>
+        <p id="copyhint" style="margin-top:8px;font-size:.88rem;color:var(--muted)" hidden>Nút sao chép không chạy trên trình duyệt này: đoạn prompt đã được chọn sẵn, bấm Ctrl+C (Mac: Cmd+C) để sao chép.</p>
+      </div>
+    </article>
+
+    <article class="step" id="buoc-5">
+      <div class="node ai">5</div>
+      <div class="body">
+        <header><h2>Claude tự cài đặt</h2><span class="time">30–60 phút, tuỳ mạng</span></header>
+        <p>Bạn theo dõi màn hình. Claude sẽ:</p>
+        <ul>
+          <li>Tự nhận biết máy (Windows hay Mac, còn bao nhiêu chỗ trống).</li>
+          <li>Hỏi khoảng <b>8 câu ngắn</b>: gói Claude nào, máy cá nhân hay công ty, đã có tài khoản dịch vụ nào chưa, có dùng Telegram không.</li>
+          <li>Cài <b>Git, Python, FFmpeg, Whisper, Playwright</b>, các thư viện và các skill của khoá.</li>
+          <li>Báo tiến độ sau mỗi bước, ví dụ: <code>✅ Dò máy → ✅ Cài nền → ⏳ Whisper → ○ Trình duyệt → ○ Khoá → ○ Kiểm tra</code>.</li>
+          <li>Gặp lỗi thì tự xử lý. Việc nào chưa làm được ngay, Claude làm phần khác trước rồi quay lại sau.</li>
+        </ul>
+        <div class="note"><b>Phần bạn phải làm:</b> bấm <b>Yes</b> ở hộp xin quyền của Windows; hoặc <b>tự gõ mật khẩu máy</b> khi Mac hỏi (khi cài công cụ của Apple và Homebrew; lúc gõ màn hình không hiện ký tự, đó là bình thường). Bấm đồng ý khi Claude xin phép. <b>Đừng đóng cửa sổ</b> khi đang tải.</div>
+        <div class="note"><b>Không gửi mật khẩu cho Claude.</b> Claude chỉ hướng dẫn, bạn tự gõ.</div>
+      </div>
+    </article>
+
+    <article class="step" id="buoc-6">
+      <div class="node ai">6</div>
+      <div class="body">
+        <header><h2>Điền khoá API</h2><span class="time">15–30 phút</span></header>
+        <p>Claude mở file khoá API (Windows: Notepad, Mac: TextEdit) và dẫn từng dịch vụ. Với mỗi dịch vụ: đăng nhập, copy khoá, dán vào file, lưu bằng <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows) hoặc <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac), rồi nhắn “đã lưu”. Mọi link đều ở bảng dưới, không phải chờ ai gửi.</p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Dịch vụ</th><th>Dùng để</th><th>Lấy khoá</th></tr></thead>
+            <tbody>
+              <tr><td><b>Apify</b></td><td>Quét TikTok, Facebook</td><td><a href="https://console.apify.com" target="_blank" rel="noopener">console.apify.com</a> → Settings → API &amp; Integrations → copy <i>Personal API token</i></td></tr>
+              <tr><td><b>Genmax</b></td><td>Tạo giọng đọc</td><td>Chưa có tài khoản thì Claude <b>tự mở trang đăng ký</b>, bạn đăng ký bằng Google. Link để lưu lại: <a href="https://genmax.io/?ref=mzkkz9" target="_blank" rel="noopener">genmax.io/?ref=mzkkz9</a> (đã có tài khoản thì chỉ như trang chủ; tài khoản mới có ít credit dùng thử). Sau đó vào <a href="https://genmax.io/docs" target="_blank" rel="noopener">genmax.io/docs</a> copy khoá ở ô mã đầu trang. Khi nạp credit (Bảng giá → Mua ngay), nhập mã <b>KMGENMAX</b> vào ô <b>Nhập mã khuyến mãi (nếu có)</b> trước khi thanh toán để được thêm 15%</td></tr>
+              <tr><td><b>Gemini</b></td><td>Phân tích video</td><td><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → đăng nhập Google → tạo khoá</td></tr>
+              <tr><td><b>RapidAPI TikTok</b></td><td>Dữ liệu TikTok (user, video, quảng cáo top, tải video)</td><td>Đăng nhập <a href="https://rapidapi.com/Lundehund/api/tiktok-api23" target="_blank" rel="noopener">rapidapi.com/Lundehund/api/tiktok-api23</a> → <b>Subscribe to run</b> → <b>Start Free Plan</b> ở cột BASIC $0 (100 lượt/tháng, không cần thẻ) → <b>Get Started</b> → chọn một endpoint → tab <b>Code snippet</b> → copy <b>chỉ chuỗi sau chữ <code>x-rapidapi-key</code></b></td></tr>
+              <tr><td><b>Kalodata</b> (tuỳ chọn)</td><td>Dữ liệu TikTok Shop: sản phẩm bán chạy, nhà sáng tạo, video, shop</td><td>Đăng ký ở <a href="https://www.kalodata.com/open-center/home" target="_blank" rel="noopener">kalodata.com/open-center</a>, rồi vào <a href="https://www.kalodata.com/open-center/account" target="_blank" rel="noopener">trang tài khoản</a> → bấm <b>Tạo khoá</b> → <b>copy ngay</b> (khoá chỉ hiện một lần; tạo khoá mới thì khoá cũ mất tác dụng). Dùng tốn credit</td></tr>
+              <tr><td><b>Telegram</b> (tuỳ chọn)</td><td>Nhận thông báo</td><td>Tạo bot với <b>@BotFather</b>, chi tiết ở mục <a href="#tg">Kết nối Telegram</a> bên dưới</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px">Giọng đọc mặc định đã đặt sẵn là <b>Adam</b> (ElevenLabs V3, tự thêm thẻ cảm xúc). Bạn chỉ đổi khi muốn giọng khác, bằng cách nhờ Claude.</p>
+        <div class="note"><b>Sau khi điền xong:</b> thoát hẳn Claude rồi mở lại (Windows: đóng cửa sổ và kiểm tra biểu tượng ở thanh Taskbar; Mac: <kbd>Cmd</kbd>+<kbd>Q</kbd>). Khoá chỉ có hiệu lực với ứng dụng mở <i>sau</i> khi điền. Sau đó Claude chạy kiểm tra cuối và báo kết quả.</div>
+      </div>
+    </article>
+  </div>
+
+  <section class="block" aria-labelledby="tg">
+    <h2 id="tg">Kết nối Telegram (tuỳ chọn, khoảng 5 phút)</h2>
+    <div class="card">
+      <p>Không cần cài Telegram trên máy tính, dùng điện thoại là đủ. Bạn làm các bước 1 đến 3, Claude làm bước 4.</p>
+      <ol style="margin:12px 0 0;padding-left:1.25em;display:grid;gap:8px">
+        <li><b>Tạo bot.</b> Trong Telegram, tìm <b>@BotFather</b> (tài khoản có <b>tích xanh</b>) và gõ <code>/newbot</code>. Đặt tên bot tuỳ ý, rồi đặt <b>username kết thúc bằng <code>bot</code></b> (ví dụ <code>trang_koc_bot</code>). BotFather gửi lại một <b>token</b> dạng <code>123456789:AAH...</code>. Đây là <b>mật khẩu của bot</b>: copy lại, <b>không dán vào khung chat với Claude</b>.</li>
+        <li><b>Dán token vào file khoá.</b> Dán ngay sau dấu <code>=</code> ở dòng <code>TELEGRAM_BOT_TOKEN=</code>, lưu file rồi nhắn Claude “đã lưu”. Dòng <code>TELEGRAM_CHAT_ID</code> để trống, Claude tự điền.</li>
+        <li><b>Nhắn bot.</b> Mở Telegram, tìm đúng bot vừa tạo, bấm <b>Start</b> rồi nhắn “hi”.</li>
+        <li><b>Claude tự lấy mã chat và gửi tin thử.</b> Telegram nhận được tin thử là xong.</li>
+      </ol>
+      <div class="note"><b>Hay gặp:</b> Quên lưu file nên Claude báo chưa có token: mở lại file, lưu rồi chạy lại. Không lấy được mã chat: bạn chưa bấm Start hoặc nhắn nhầm bot, hãy nhắn “hi” đúng bot rồi nhờ Claude thử lại. Đã chặn bot: bỏ chặn rồi bấm Start lại. Muốn bot gửi vào <b>nhóm</b>: thêm bot vào nhóm, nhắn “hi” trong nhóm rồi nhờ Claude lấy lại mã chat.</div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="kq">
+    <h2 id="kq">Kết quả kiểm tra cuối nghĩa là gì</h2>
+    <div class="two">
+      <div class="card"><h3 style="color:var(--ok)">READY</h3><p>Xong hoàn toàn. Mọi thứ dùng được ở mọi thư mục.</p></div>
+      <div class="card"><h3 style="color:var(--accent)">READY, có mục “để sau”</h3><p>Dùng được. Vài mục tuỳ chọn bạn chưa làm (Telegram, Kalodata, VS Code…) và Claude nêu rõ từng mục.</p></div>
+      <div class="card"><h3 style="color:var(--warn)">NOT_READY</h3><p>Còn mục chưa đạt. Claude xử lý tiếp. Không tự xử lý được thì làm theo phần “Gặp sự cố” bên dưới.</p></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="an-toan">
+    <h2 id="an-toan">Giữ khoá API an toàn</h2>
+    <div class="two">
+      <div class="card"><h3>Không bao giờ</h3>
+        <ul class="rules"><li>Dán khoá hoặc mật khẩu vào khung chat của Claude.</li><li>Chụp ảnh hay gửi file khoá vào nhóm Zalo hoặc cho ai.</li><li>Tắt Windows Defender hay đổi cài đặt bảo mật của máy.</li></ul></div>
+      <div class="card"><h3>Nên làm</h3>
+        <ul class="rules good"><li>Chỉ dán khoá vào file Claude mở cho bạn.</li><li>Mở lại file khoá bằng biểu tượng <b>“Mo file khoa API”</b> ở màn hình Desktop (đến lớp vẫn dùng tiếp).</li><li>Lỡ lộ khoá: vào trang dịch vụ tạo khoá mới.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="su-co">
+    <h2 id="su-co">Gặp sự cố</h2>
+    <details open><summary>Cứ nói với Claude điều đang xảy ra</summary><div>Mô tả bằng lời hoặc chụp màn hình lỗi (trừ file khoá API). Claude tự kiểm tra, sửa và đi tiếp. Bạn không cần tự xử lý bằng lệnh.</div></details>
+    <details><summary>Claude báo “không tự xử lý được”</summary><div>Nhờ Claude tạo báo cáo hỗ trợ (file <code>bao-cao-ho-tro.txt</code> trong thư mục AISONNET, đã tự che khoá) và gửi <b>nội dung file này</b> cho giảng viên. Tuyệt đối không gửi file <code>.env</code>.</div></details>
+    <details><summary>Mở lại Claude rồi vẫn báo “không thấy khoá”</summary><div>Thoát hẳn Claude (xem bước 6) rồi mở lại. Đóng cửa sổ thôi chưa đủ nếu ứng dụng còn chạy ngầm.</div></details>
+    <details><summary>Máy công ty hoặc máy trường bị chặn cài phần mềm</summary><div>Hỏi bộ phận IT. Đừng tắt bảo mật hay đổi cài đặt hệ thống để cài.</div></details>
+    <details><summary>Windows 10, Mac đời Intel hoặc macOS cũ</summary><div>Chưa được kiểm thử đầy đủ nên có thể gặp thêm lỗi. Vẫn thử được; báo lỗi nếu có.</div></details>
+  </section>
+
+  <section class="block" aria-labelledby="hoi">
+    <h2 id="hoi">Câu hỏi thường gặp</h2>
+    <details><summary>Tốn bao nhiêu tiền?</summary><div>Bộ cài miễn phí. Chi phí là gói Claude của bạn, credit Genmax nếu dùng giọng đọc nhiều, và credit Kalodata nếu dùng. Apify, Gemini và RapidAPI (gói BASIC) có mức dùng miễn phí (xem điều khoản từng dịch vụ).</div></details>
+    <details><summary>Có làm hỏng máy hay mất dữ liệu không?</summary><div>Bộ cài chỉ thêm công cụ vào thư mục riêng và tài khoản của bạn, không xoá dữ liệu cá nhân. Claude hỏi trước khi làm việc ngoài phạm vi.</div></details>
+    <details><summary>Cài lại được không?</summary><div>Được. Dán lại prompt: không cài lặp và không mất khoá đã điền. Cách này cũng cập nhật bộ cài lên bản mới nhất.</div></details>
+    <details><summary>Máy có nhiều tài khoản người dùng?</summary><div>Chỉ tài khoản đã cài dùng được. Tài khoản khác phải cài riêng.</div></details>
+  </section>
+
+  <footer>Bộ cài: <a href="https://github.com/trungbqvn91/aisonnet-setup/releases/latest" target="_blank" rel="noopener">bản phát hành mới nhất</a>.</footer>
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById('copybtn');
+  var pre = document.getElementById('prompt-text');
+  var hint = document.getElementById('copyhint');
+  function selectText() {
+    var r = document.createRange(); r.selectNodeContents(pre);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  function ok() {
+    btn.textContent = 'Đã sao chép ✓'; btn.classList.add('done');
+    setTimeout(function () { btn.textContent = 'Sao chép prompt'; btn.classList.remove('done'); }, 2500);
+  }
+  function fail() { selectText(); hint.hidden = false; }
+  btn.addEventListener('click', function () {
+    var text = pre.textContent;
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(ok, fail); }
+    else { fail(); }
+  });
+  pre.addEventListener('click', selectText);
+
+  var root = document.documentElement;
+  document.getElementById('themebtn').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    var dark = cur === 'dark' || (!cur && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+  });
+
+  document.querySelectorAll('input[data-k]').forEach(function (b) {
+    try { b.checked = localStorage.getItem('aisonnet-' + b.dataset.k) === '1'; } catch (e) {}
+    b.addEventListener('change', function () { try { localStorage.setItem('aisonnet-' + b.dataset.k, b.checked ? '1' : '0'); } catch (e) {} });
+  });
+})();
+</script>
+</body>
+</html>
